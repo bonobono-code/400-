@@ -1,0 +1,740 @@
+<p>
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+&lt;title&gt;400일 기념 승부차기 퀴즈 ⚽🩵&lt;/title&gt;
+&lt;!-- Tailwind CSS --&gt;
+&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+&lt;!-- FontAwesome Icons --&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css&quot;&gt;
+&lt;!-- Canvas Confetti --&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js&quot;&gt;&lt;/script&gt;
+&lt;!-- Google Fonts (Gothic A1) --&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;script&gt;
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+sky: {
+50: &#039;#f0f9ff&#039;,
+100: &#039;#e0f2fe&#039;,
+200: &#039;#bae6fd&#039;,
+300: &#039;#7dd3fc&#039;,
+400: &#039;#38bdf8&#039;,
+500: &#039;#0ea5e9&#039;,
+600: &#039;#0284c7&#039;,
+700: &#039;#0369a1&#039;,
+}
+},
+fontFamily: {
+sans: [&#039;Gothic A1&#039;, &#039;sans-serif&#039;],
+}
+}
+}
+}
+&lt;/script&gt;
+&lt;style&gt;
+body {
+font-family: &#039;Gothic A1&#039;, sans-serif;
+touch-action: manipulation;
+user-select: none;
+-webkit-user-select: none;
+}
+/<em> Custom Keyframe Animations </em>/
+@keyframes keeperIdle {
+0%, 100% { transform: translateY(0) rotate(0deg); }
+25% { transform: translateY(-4px) rotate(-3deg); }
+75% { transform: translateY(-4px) rotate(3deg); }
+}
+@keyframes grassSway {
+0%, 100% { transform: skewX(0deg); }
+50% { transform: skewX(-2deg); }
+}
+@keyframes crowdBounce {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-6px); }
+}
+@keyframes ballShootGoal {
+0% { transform: translate(0, 0) scale(1); }
+50% { transform: translate(var(--target-x, 0px), var(--target-y, -220px)) scale(0.4) rotate(720deg); }
+100% { transform: translate(var(--target-x, 0px), var(--target-y, -200px)) scale(0.45) rotate(1080deg); }
+}
+@keyframes ballShootMiss {
+0% { transform: translate(0, 0) scale(1); }
+100% { transform: translate(140px, -260px) scale(0.3) rotate(720deg); }
+}
+@keyframes keeperSave {
+0% { transform: translate(0, 0) rotate(0deg); }
+100% { transform: translate(80px, -40px) rotate(45deg); }
+}
+@keyframes playerKick {
+0% { transform: rotate(0deg) scale(1); }
+30% { transform: rotate(-15deg) scale(0.95); }
+60% { transform: rotate(20deg) scale(1.05); }
+100% { transform: rotate(0deg) scale(1); }
+}
+</p>
+<p>
+.animate-keeper { animation: keeperIdle 1.2s infinite ease-in-out; }
+.animate-grass { animation: grassSway 3s infinite ease-in-out; }
+.animate-crowd-1 { animation: crowdBounce 1.4s infinite ease-in-out; }
+.animate-crowd-2 { animation: crowdBounce 1.1s infinite ease-in-out 0.2s; }
+.animate-ball-goal { animation: ballShootGoal 1s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.animate-ball-miss { animation: ballShootMiss 1s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.animate-keeper-save { animation: keeperSave 0.6s ease-out forwards; }
+.animate-player-kick { animation: playerKick 0.5s ease-in-out; }
+</p>
+<p>
+/<em> Custom Scrollbar for Letter </em>/
+.custom-scrollbar::-webkit-scrollbar {
+width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+background: #f1f5f9;
+border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+background: #7dd3fc;
+border-radius: 10px;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-sky-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800&quot;&gt;
+</p>
+<p>
+&lt;!-- App Container --&gt;
+&lt;div id=&quot;app&quot; class=&quot;w-full max-w-md bg-white rounded-3xl shadow-2xl border-4 border-sky-300 overflow-hidden flex flex-col relative min-h-[680px]&quot;&gt;
+</p>
+<p>
+&lt;!-- Header Bar --&gt;
+&lt;div class=&quot;bg-sky-400 text-white p-3 px-5 flex justify-between items-center shadow-md z-10&quot;&gt;
+&lt;div class=&quot;flex items-center space-x-2&quot;&gt;
+&lt;i class=&quot;fa-solid font-black text-xl text-yellow-300 fa-futbol&quot;&gt;&lt;/i&gt;
+&lt;span class=&quot;font-extrabold text-lg tracking-wide&quot;&gt;400일기념🩵&lt;/span&gt;
+&lt;/div&gt;
+&lt;div class=&quot;bg-sky-600/40 px-3 py-1 rounded-full text-xs font-bold border border-white/30 flex items-center gap-1&quot;&gt;
+&lt;i class=&quot;fa-solid fa-trophy text-amber-300&quot;&gt;&lt;/i&gt;
+&lt;span&gt;점수: &lt;span id=&quot;score-text&quot; class=&quot;text-yellow-300 text-sm&quot;&gt;0&lt;/span&gt; / 5&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Start Screen --&gt;
+&lt;div id=&quot;start-screen&quot; class=&quot;flex-1 flex flex-col justify-between items-center p-6 text-center z-20 bg-gradient-to-b from-sky-50 to-sky-100&quot;&gt;
+&lt;div class=&quot;mt-4&quot;&gt;
+&lt;div class=&quot;inline-block bg-sky-200 text-sky-800 px-4 py-1.5 rounded-full text-sm font-bold mb-3 shadow-sm border border-sky-300&quot;&gt;
+</p>
+<h2>💖 2026.08.10 400th Anniversary 🎉</h2>
+<p>
+&lt;/div&gt;
+&lt;h1 class=&quot;text-2xl sm:text-3xl font-black text-sky-700 leading-tight mb-2&quot;&gt;
+400일 승부차기 퀴즈 ⚽
+&lt;/h1&gt;
+&lt;p class=&quot;text-xs text-sky-600 font-semibold&quot;&gt;골을 넣고 비밀 편지를 열어봥 💌&lt;/p&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Mascot Graphic --&gt;
+&lt;div class=&quot;relative my-6 my-auto&quot;&gt;
+&lt;div class=&quot;w-40 h-40 bg-sky-200 rounded-full flex items-center justify-center shadow-inner relative border-4 border-sky-300&quot;&gt;
+&lt;span class=&quot;text-6xl animate-bounce&quot;&gt;⚽&lt;/span&gt;
+&lt;span class=&quot;absolute -bottom-1 -right-1 text-4xl&quot;&gt;🏀&lt;/span&gt;
+&lt;span class=&quot;absolute -top-2 -left-2 text-3xl&quot;&gt;💌&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Intro Message Banner --&gt;
+&lt;div class=&quot;w-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm mb-4 transform hover:scale-[1.02] transition-transform flex items-center justify-center&quot;&gt;
+&lt;p id=&quot;intro-notice&quot; class=&quot;text-sm font-black text-amber-900 leading-snug py-1&quot;&gt;
+&quot;편지 보여주기 전에 나에 대해 얼마나 아는지 시험하겟다!!!&quot;
+&lt;/p&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;button onclick=&quot;startGame()&quot; class=&quot;w-full bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg border-b-4 border-sky-700 transition-all flex items-center justify-center gap-2&quot;&gt;
+&lt;i class=&quot;fa-solid fa-play&quot;&gt;&lt;/i&gt; 승부차기 퀴즈 시작하기!
+&lt;/button&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Main Game View --&gt;
+&lt;div id=&quot;game-screen&quot; class=&quot;hidden flex-1 flex flex-col relative overflow-hidden bg-sky-300&quot;&gt;
+</p>
+<p>
+&lt;!-- Pitch &amp; Stadium Area (Visual Field) --&gt;
+&lt;div class=&quot;relative h-64 bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-400 overflow-hidden border-b-4 border-emerald-600 select-none&quot;&gt;
+</p>
+<p>
+&lt;!-- Crowd Bleachers in Background --&gt;
+&lt;div class=&quot;absolute top-0 left-0 right-0 h-16 bg-slate-700/30 flex justify-around items-end pb-1 px-2 border-b border-white/20&quot;&gt;
+&lt;!-- Spectator Emojis (Animated) --&gt;
+&lt;div class=&quot;animate-crowd-1 text-sm&quot;&gt;👨‍👩‍👧‍👦&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-2 text-sm&quot;&gt;🙋‍♂️&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-1 text-base&quot;&gt;🥳&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-2 text-sm&quot;&gt;🐶&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-1 text-base&quot;&gt;👏&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-2 text-sm&quot;&gt;🎉&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-1 text-sm&quot;&gt;👩‍💻&lt;/div&gt;
+&lt;div class=&quot;animate-crowd-2 text-base&quot;&gt;🙌&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Goal Post Structure --&gt;
+&lt;div class=&quot;absolute top-12 left-1/2 -translate-x-1/2 w-48 h-28 border-t-8 border-x-8 border-white rounded-t-sm shadow-md bg-white/10 flex items-center justify-center&quot;&gt;
+&lt;!-- Net Lines Background --&gt;
+&lt;div class=&quot;w-full h-full opacity-30 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:8px_8px]&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Goalkeeper (Cute Character) --&gt;
+&lt;div id=&quot;goalkeeper&quot; class=&quot;absolute top-24 left-1/2 -translate-x-1/2 text-4xl animate-keeper z-10 transition-transform duration-300&quot;&gt;
+</p>
+<h2>🧤🤾‍♂️</h2>
+<p>
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Grass Lines / Field Effects --&gt;
+&lt;div class=&quot;absolute bottom-0 left-0 right-0 h-28 bg-emerald-500 clip-pitch border-t-2 border-emerald-300/40&quot;&gt;
+&lt;!-- Penalty Area Lines --&gt;
+&lt;div class=&quot;absolute bottom-0 left-1/2 -translate-x-1/2 w-56 h-20 border-t-2 border-x-2 border-white/70&quot;&gt;&lt;/div&gt;
+&lt;!-- Penalty Spot --&gt;
+&lt;div class=&quot;absolute bottom-6 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-full shadow-sm&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Grass Blade Sway Animation Layer --&gt;
+&lt;div class=&quot;absolute bottom-0 left-0 right-0 flex justify-between px-4 text-emerald-700/60 text-xs pointer-events-none animate-grass&quot;&gt;
+&lt;span&gt;🌾&lt;/span&gt;&lt;span&gt;🌿&lt;/span&gt;&lt;span&gt;🌱&lt;/span&gt;&lt;span&gt;🌾&lt;/span&gt;&lt;span&gt;🌿&lt;/span&gt;&lt;span&gt;🌱&lt;/span&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Player (Striker Back View) --&gt;
+&lt;div id=&quot;player&quot; class=&quot;absolute bottom-2 left-1/2 -translate-x-1/2 text-4xl z-20 transition-transform&quot;&gt;
+</p>
+<h2>🏃‍♂️</h2>
+<p>
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Soccer Ball --&gt;
+&lt;div id=&quot;soccer-ball&quot; class=&quot;absolute bottom-4 left-1/2 -translate-x-1/2 text-2xl z-20 transition-all&quot;&gt;
+</p>
+<h2>⚽</h2>
+<p>
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Feedback Popup Overlay (GOAL / MISS) --&gt;
+&lt;div id=&quot;feedback-overlay&quot; class=&quot;absolute inset-0 bg-black/40 flex items-center justify-center z-30 opacity-0 pointer-events-none transition-opacity duration-300&quot;&gt;
+&lt;div id=&quot;feedback-text&quot; class=&quot;text-4xl sm:text-5xl font-black text-yellow-300 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] transform scale-50 transition-transform duration-300&quot;&gt;
+GOAL! ⚽
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Quiz Box Container --&gt;
+&lt;div class=&quot;flex-1 bg-white p-4 sm:p-5 flex flex-col justify-between rounded-t-3xl shadow-lg relative z-20 border-t-2 border-sky-200&quot;&gt;
+</p>
+<p>
+&lt;!-- Question Header --&gt;
+&lt;div&gt;
+&lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;
+&lt;span id=&quot;question-number&quot; class=&quot;bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full border border-sky-200&quot;&gt;
+문제 1 / 5
+&lt;/span&gt;
+&lt;span id=&quot;multi-select-badge&quot; class=&quot;hidden bg-amber-100 text-amber-800 font-bold text-xs px-2.5 py-0.5 rounded-full border border-amber-200 animate-pulse&quot;&gt;
+</p>
+<h2>☑️ 모두 고르세요</h2>
+<p>
+&lt;/span&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;h2 id=&quot;question-text&quot; class=&quot;text-base sm:text-lg font-extrabold text-slate-800 leading-snug min-h-[48px] flex items-center&quot;&gt;
+질문 텍스트가 여기에 나옵니다.
+&lt;/h2&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Options List Container --&gt;
+&lt;div id=&quot;options-container&quot; class=&quot;space-y-2 my-2&quot;&gt;
+&lt;!-- Dynamic Answer Options JS Generated --&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Submit / Next Button --&gt;
+&lt;div class=&quot;mt-2&quot;&gt;
+&lt;button id=&quot;submit-btn&quot; onclick=&quot;checkAnswer()&quot; class=&quot;w-full bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-black text-base py-3.5 rounded-xl shadow-md border-b-4 border-sky-700 transition-all&quot;&gt;
+슛 날리기! ⚽
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Result / Letter Unlocked Screen --&gt;
+&lt;div id=&quot;letter-screen&quot; class=&quot;hidden flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-sky-50 to-sky-100 overflow-y-auto custom-scrollbar z-20&quot;&gt;
+&lt;div class=&quot;text-center mt-2 mb-3&quot;&gt;
+&lt;div class=&quot;inline-block bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-xs font-black border border-yellow-300 mb-2&quot;&gt;
+</p>
+<h2>🏆 MISSION COMPLETE!</h2>
+<p>
+&lt;/div&gt;
+&lt;h1 class=&quot;text-2xl font-black text-sky-800&quot;&gt;승열이의 PERFECT 5점!&lt;/h1&gt;
+&lt;p class=&quot;text-xs text-sky-600 font-semibold mt-1&quot;&gt;보영이의 마음이 담긴 편지가 도착했습니다 💌&lt;/p&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Main Letter Card --&gt;
+&lt;div class=&quot;bg-white/90 backdrop-blur border-2 border-sky-200 rounded-2xl p-5 shadow-lg relative my-1 flex-1 flex flex-col&quot;&gt;
+&lt;!-- Decorative Corner Flowers --&gt;
+&lt;span class=&quot;absolute top-2 left-2 text-sm&quot;&gt;🩵&lt;/span&gt;
+&lt;span class=&quot;absolute top-2 right-2 text-sm&quot;&gt;⚽&lt;/span&gt;
+&lt;span class=&quot;absolute bottom-2 left-2 text-sm&quot;&gt;🏀&lt;/span&gt;
+&lt;span class=&quot;absolute bottom-2 right-2 text-sm&quot;&gt;🩵&lt;/span&gt;
+</p>
+<p>
+&lt;div class=&quot;border-b border-sky-100 pb-2 mb-3 flex justify-between items-center&quot;&gt;
+&lt;span class=&quot;font-extrabold text-sky-700 text-sm&quot;&gt;To. 🩵&lt;/span&gt;
+&lt;span class=&quot;text-[11px] text-slate-400 font-semibold&quot;&gt;2026.08.10 (400일)&lt;/span&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Letter Content Display --&gt;
+&lt;div id=&quot;letter-content-display&quot; class=&quot;text-slate-700 text-xs sm:text-sm leading-relaxed whitespace-pre-line flex-1 overflow-y-auto max-h-[300px] custom-scrollbar px-1 py-1 font-medium&quot;&gt;
+&lt;!-- Default Letter Content --&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Edit Letter Trigger Button --&gt;
+&lt;button onclick=&quot;openLetterModal()&quot; class=&quot;mt-3 text-xs bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold py-1.5 px-3 rounded-lg border border-sky-300 self-end transition-colors flex items-center gap-1&quot;&gt;
+&lt;i class=&quot;fa-solid fa-pen-to-square&quot;&gt;&lt;/i&gt; 편지 내용 수정하기
+&lt;/button&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Replay Button --&gt;
+&lt;div class=&quot;space-y-2 mt-3&quot;&gt;
+&lt;button onclick=&quot;restartGame()&quot; class=&quot;w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-3.5 rounded-xl shadow-md border-b-4 border-sky-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2&quot;&gt;
+&lt;i class=&quot;fa-solid fa-rotate-right&quot;&gt;&lt;/i&gt; 퀴즈 다시 풀기
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- Modal for Editing Letter --&gt;
+&lt;div id=&quot;letter-modal&quot; class=&quot;fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4&quot;&gt;
+&lt;div class=&quot;bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 border-2 border-sky-300 flex flex-col&quot;&gt;
+&lt;h3 class=&quot;text-lg font-black text-sky-800 mb-2 flex items-center gap-2&quot;&gt;
+&lt;i class=&quot;fa-solid fa-heart text-sky-500&quot;&gt;&lt;/i&gt; 편지 내용 작성 / 수정
+&lt;/h3&gt;
+&lt;p class=&quot;text-xs text-slate-500 mb-3&quot;&gt;
+보영아! 수정하고 싶은 말이 있다면 여기서 변경할 수 있어! 🩵
+&lt;/p&gt;
+&lt;textarea id=&quot;letter-input&quot; class=&quot;w-full h-48 border-2 border-sky-200 rounded-xl p-3 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-sky-400 custom-scrollbar resize-none mb-4&quot; placeholder=&quot;승열이에게 전하고 싶은 말을 남겨보세요...&quot;&gt;&lt;/textarea&gt;
+</p>
+<p>
+&lt;div class=&quot;flex justify-end gap-2&quot;&gt;
+&lt;button onclick=&quot;closeLetterModal()&quot; class=&quot;px-4 py-2 bg-slate-200 text-slate-700 font-bold text-xs rounded-lg hover:bg-slate-300 transition-colors&quot;&gt;
+취소
+&lt;/button&gt;
+&lt;button onclick=&quot;saveLetter()&quot; class=&quot;px-5 py-2 bg-sky-500 text-white font-extrabold text-xs rounded-lg hover:bg-sky-600 shadow border-b-2 border-sky-700 transition-all&quot;&gt;
+저장하기 ✨
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</p>
+<p>
+&lt;!-- App JavaScript Logic --&gt;
+&lt;script&gt;
+// Quiz Data Specification
+const quizData = [
+{
+id: 1,
+question: &quot;문제 1. 나(김보영)의 생일은?&quot;,
+options: [
+&quot;1) 4월 21일&quot;,
+&quot;2) 5월 20일&quot;,
+&quot;3) 5월 21일&quot;
+],
+correct: [1], // 0-based index: 1 is &quot;5월 20일&quot;
+isMulti: false
+},
+{
+id: 2,
+question: &quot;문제 2. 내 전화번호는?????&quot;,
+options: [
+&quot;1) 010-3699-2192&quot;,
+&quot;2) 010-6939-2192&quot;,
+&quot;3) 010-6399-2192&quot;
+],
+correct: [2], // 0-based index: 2 is &quot;010-6399-2192&quot;
+isMulti: false
+},
+{
+id: 3,
+question: &quot;문제 3. 내가 가장 싫어하는 계절은?&quot;,
+options: [
+&quot;1) 봄/가을&quot;,
+&quot;2) 여름&quot;,
+&quot;3) 겨울&quot;
+],
+correct: [1], // 0-based index: 1 is &quot;여름&quot;
+isMulti: false
+},
+{
+id: 4,
+question: &quot;문제 4. 내가 널 좋아하는 이유를 모두 고르시오.&quot;,
+options: [
+&quot;1) 공부나 운동에 집중할 때 나오는 표정이 귀여워서&quot;,
+&quot;2) 대화가 너무 재밌고 같이 있을 때 시간이 아쉬울 정도여서&quot;,
+&quot;3) 감자떡같이 생겨서&quot;
+],
+correct: [0, 1, 2], // All must be selected
+isMulti: true
+},
+{
+id: 5,
+question: &quot;문제 5. 만약 내가 이것만 준비하고 다른 선물 안했으면 실망할건가요..&quot;,
+options: [
+&quot;1) 그럴리가 없징 이것만으로도 너무 감동인걸 💖&quot;,
+&quot;2) 당연한거 아님;; 준비안했으면 나가라 😡&quot;,
+&quot;3) 와 이건 아니지 진짜 실망이다 😭&quot;
+],
+correct: [0], // 0-based index: 0 is option 1
+isMulti: false
+}
+];
+</p>
+<p>
+// Updated Letter Text
+let defaultLetterText = `To. 🩵
+안뇽 벌써 만난 지 400일이 되었엉
+너가 축구랑 농구 좋아하니까 그 컨셉으로 승부차기 퀴즈 게임만들어봤는데 역시 문제 다 맞췄구만 히히 감동이당 선물 준비안해서 이거 급하게 준비한건 아니구 이걸 준비하고 서브로 다른걸 준비하려 했는데 이게 생각보다 오래 걸려서 ㅠ 미안해 ㅎ 뭔가 색다르게 준비해보고 싶었엉… 아 하늘색인 이유는 어제 서울대 갈때 하늘이 엄청 이쁘기도 했고 아무래도 13기는 하늘색이니까! 히히 아 그리고 조금 조잡하긴 한데 ㅋㅋㅋㅌㅋ 아직 내 능력이 여기까지 밖에 안되서 ㅠ 이미지 불러오는 법을 몰라서 이모지밖에 못 써 ㅠㅠ 아 그리고 혹시 나의 잔디 디테일을 보았니 못 봤으면 빨리 뒤로가서 봐봐 그 내가 좀더 꽉 채우고 싶었는데 무슨 이유인지 위로 안올라가 애들이;; 히히
+</p>
+<p>
+우선 약간 늦은 감이 없지 않아 있지만 한학기 동안 정말 수고했어! 매일 긱사에서 늦은시간까지 공부하고, 전람회에 알앤이에 운동에… 진짜 알차게 잘 지내는것 같아서 뿌듯하더라. 물론 결과가 마음에 안들겠지만(아무래도 이학교에서는 윗동네 분들 빼고는 모두가 마음에 안들거야…)그래도 너가 조금이라도 점수 잘 받으려고 고군분투한 시간들은 나중에 언젠가 도움이 될거야. 난 그렇게 믿어 ㅎ 그래도 밥 안먹고 무리하는것 같아서 마음이 별로더라… 지금 성장기에 잘 먹어야 키 크지 다이어트는 나중에 다 크고 나서 해도 충분한데… 누구를 또 새로 꼬실려고… ㅠ
+</p>
+<p>
+그리구 너랑 함께 보낸 400일 동안 너랑 맛있는 것도 먹고, 이야기도 나누고, 집중하거나 하는 귀여운 표정들 볼 때마다 매 순간이 너무 소중하고 행복했어. 같이 있으면 시간이 왜 이렇게 빠르지 싶을 정도로 아쉽구! 그리고 뭔가 전에도 말했던것 같긴 한데 너 아니였으면 난 이정도로 성장하지 못했을거라는 생각이 들어. 이번 방학식날 코감쌤이 ‘너 방학때 승열이 만나냐?’하셔서 ‘엄 한번은.. 만나지 않을까요? 근데 좀 짧아서 못 만나면 어카죠 ㅠㅠ’했던 기억이 있는데 설마가 사람잡는다고 진짜 그렇게 되어버렸네 ㅎ 그만큼 열심히 노력했다는 증거겠지? 우리 시험때까지 좀 더 열심히 해서 끝나고 재밌게 놀자.
+</p>
+<p>
+그리고 음… 이건 기념일 편지에 넣기에는 적합하지 않다는 생각이 들긴 하지만… 요즘 너가 너무 바쁜 삶을 사는것 같아서 내가 감히 너의 삶에 끼어들어도 될까 싶어. 괜히 부담을 주는걸까봐… 그래서 최근에 괜히 틱틱거렸던게 나 혼자 마음이 조급하니까 그랬던것 같애 그러면 안되는거였는데 미안해 근데 대신 나도 최선을 다해서 열심히 살고 있고, 시간을 쪼개서 너한테 연락하는거라는건 알아줬으면 좋겠어. 별거 아닌것처럼 보일지 모르겠는데 내가 하루종일 인스타만 하다가 너한테 디엠오면 디엠하고 이런게 아니구 너 학원끝나고 연락오면 조금이라도 대화해보려고 너 학원가있는 동안 같이 공부하고 하다가 연락하는거야. 그냥 그렇다고 말하고 싶었어 ㅎㅎ
+</p>
+<p>
+아 그리고 그 커플링 관련해서… 일단 이름부터가 ‘커플’링인데 너 혼자 끼고 다니게 해서 미안해… ㅠ 그 오해를 살까봐 1학기때 말해주려 했는데 아무래도 너가 8교시, 점심/저녁 시간, 2면 쉬는시간에는 열심히 강당에서 뛰어댕기구, 1 2면학에는 알앤이를 하다보니 말할 틈이 없었어. 방학때도 전화를 한것도 아니고 만난것도 아니라 ㅎ 지금 살짝 말해주자면 그 내 알레르기가 진화해가지고 좀 인생 난이도가 올라갔어 저번에 얘기한것 처럼 ㅠ 그래서 그런지 몇번 트라이트라이해봤지만 아 아직 빡세더라고 미안해 ㅠ 지금은 시험볼때가 좀 걱정이긴 한디… 잘 해내겠지 뭐 ㅎ
+</p>
+<p>
+에 이거 편지가 좀 뭐라하지 두서가 없네 ㅎ 미안해 아 그 자몽살구클럽 그거는 읽었어??? 아님 그냥 강민구 줬으려나 궁금해 말해줘 ㅎ 아 그리고 혹시 지금은 연애보다는 다른거에 더 집중해야할것 같다 하면 그냥 말해줘 부담없이 400일동안 항상 내 옆에서 힘이 되어주고 웃게 해줘서 정말 고마워. 앞으로도 지금처럼 서로 아껴주면서 이쁜 추억 많이 쌓아가자. 내가 너 진짜 많이 많이 좋아해! 400일 축하해 🩵⚽🏀`;
+</p>
+<p>
+// State variables
+let currentQuestionIdx = 0;
+let score = 0;
+let selectedOptions = [];
+let isAnimating = false;
+</p>
+<p>
+// On Load initialization
+window.addEventListener(&#039;DOMContentLoaded&#039;, () =&gt; {
+document.getElementById(&#039;letter-content-display&#039;).textContent = defaultLetterText;
+});
+</p>
+<p>
+// Start Game
+function startGame() {
+currentQuestionIdx = 0;
+score = 0;
+updateScoreUI();
+document.getElementById(&#039;start-screen&#039;).classList.add(&#039;hidden&#039;);
+document.getElementById(&#039;letter-screen&#039;).classList.add(&#039;hidden&#039;);
+document.getElementById(&#039;game-screen&#039;).classList.remove(&#039;hidden&#039;);
+loadQuestion();
+}
+</p>
+<p>
+// Restart Game
+function restartGame() {
+startGame();
+}
+</p>
+<p>
+// Load Current Question
+function loadQuestion() {
+isAnimating = false;
+selectedOptions = [];
+const q = quizData[currentQuestionIdx];
+</p>
+<p>
+// Reset Field Elements Position
+resetFieldAnimations();
+</p>
+<p>
+// Update UI elements
+document.getElementById(&#039;question-number&#039;).textContent = <code>문제 ${q.id} / ${quizData.length}</code>;
+document.getElementById(&#039;question-text&#039;).textContent = q.question;
+</p>
+<p>
+const multiBadge = document.getElementById(&#039;multi-select-badge&#039;);
+if (q.isMulti) {
+multiBadge.classList.remove(&#039;hidden&#039;);
+} else {
+multiBadge.classList.add(&#039;hidden&#039;);
+}
+</p>
+<p>
+// Render Options
+const container = document.getElementById(&#039;options-container&#039;);
+container.innerHTML = &#039;&#039;;
+</p>
+<p>
+q.options.forEach((optText, idx) =&gt; {
+const btn = document.createElement(&#039;button&#039;);
+btn.className = <code>w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center justify-between hover:bg-sky-50 active:scale-[0.99]</code>;
+btn.onclick = () =&gt; selectOption(idx, btn, q.isMulti);
+</p>
+<p>
+btn.innerHTML = `
+&lt;span&gt;${optText}&lt;/span&gt;
+&lt;span class=&quot;check-icon opacity-0 text-sky-500&quot;&gt;&lt;i class=&quot;fa-solid fa-circle-check text-base&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+`;
+container.appendChild(btn);
+});
+</p>
+<p>
+// Update Submit Button Text
+document.getElementById(&#039;submit-btn&#039;).innerHTML = <code>슛 날리기! ⚽</code>;
+}
+</p>
+<p>
+// Handle Option Selection
+function selectOption(idx, btnElement, isMulti) {
+if (isAnimating) return;
+</p>
+<p>
+if (isMulti) {
+if (selectedOptions.includes(idx)) {
+selectedOptions = selectedOptions.filter(i =&gt; i !== idx);
+btnElement.classList.remove(&#039;border-sky-400&#039;, &#039;bg-sky-100&#039;, &#039;text-sky-800&#039;);
+btnElement.classList.add(&#039;border-slate-200&#039;, &#039;bg-slate-50&#039;, &#039;text-slate-700&#039;);
+btnElement.querySelector(&#039;.check-icon&#039;).classList.add(&#039;opacity-0&#039;);
+} else {
+selectedOptions.push(idx);
+btnElement.classList.remove(&#039;border-slate-200&#039;, &#039;bg-slate-50&#039;, &#039;text-slate-700&#039;);
+btnElement.classList.add(&#039;border-sky-400&#039;, &#039;bg-sky-100&#039;, &#039;text-sky-800&#039;);
+btnElement.querySelector(&#039;.check-icon&#039;).classList.remove(&#039;opacity-0&#039;);
+}
+} else {
+selectedOptions = [idx];
+const allBtns = document.getElementById(&#039;options-container&#039;).children;
+Array.from(allBtns).forEach((b, i) =&gt; {
+if (i === idx) {
+b.classList.remove(&#039;border-slate-200&#039;, &#039;bg-slate-50&#039;, &#039;text-slate-700&#039;);
+b.classList.add(&#039;border-sky-400&#039;, &#039;bg-sky-100&#039;, &#039;text-sky-800&#039;);
+b.querySelector(&#039;.check-icon&#039;).classList.remove(&#039;opacity-0&#039;);
+} else {
+b.classList.remove(&#039;border-sky-400&#039;, &#039;bg-sky-100&#039;, &#039;text-sky-800&#039;);
+b.classList.add(&#039;border-slate-200&#039;, &#039;bg-slate-50&#039;, &#039;text-slate-700&#039;);
+b.querySelector(&#039;.check-icon&#039;).classList.add(&#039;opacity-0&#039;);
+}
+});
+}
+}
+</p>
+<p>
+// Check Answer &amp; Trigger Kick Animation
+function checkAnswer() {
+if (isAnimating) return;
+</p>
+<p>
+if (selectedOptions.length === 0) {
+showToast(&quot;정답 항목을 선택해주세요! ⚽&quot;);
+return;
+}
+</p>
+<p>
+isAnimating = true;
+const q = quizData[currentQuestionIdx];
+</p>
+<p>
+const isCorrect = q.correct.length === selectedOptions.length &amp;&amp;
+q.correct.every(val =&gt; selectedOptions.includes(val));
+</p>
+<p>
+animateShoot(isCorrect);
+}
+</p>
+<p>
+// Animation Execution Sequence
+function animateShoot(isGoal) {
+const player = document.getElementById(&#039;player&#039;);
+const ball = document.getElementById(&#039;soccer-ball&#039;);
+const keeper = document.getElementById(&#039;goalkeeper&#039;);
+const overlay = document.getElementById(&#039;feedback-overlay&#039;);
+const feedbackText = document.getElementById(&#039;feedback-text&#039;);
+</p>
+<p>
+player.classList.add(&#039;animate-player-kick&#039;);
+</p>
+<p>
+setTimeout(() =&gt; {
+if (isGoal) {
+ball.classList.add(&#039;animate-ball-goal&#039;);
+keeper.style.transform = &#039;translateX(-70px) rotate(-30deg)&#039;;
+} else {
+ball.classList.add(&#039;animate-ball-miss&#039;);
+keeper.classList.add(&#039;animate-keeper-save&#039;);
+}
+}, 200);
+</p>
+<p>
+setTimeout(() =&gt; {
+overlay.classList.remove(&#039;opacity-0&#039;);
+feedbackText.classList.remove(&#039;scale-50&#039;);
+feedbackText.classList.add(&#039;scale-100&#039;);
+</p>
+<p>
+if (isGoal) {
+feedbackText.innerHTML = <code>GOAL! ⚽&lt;br&gt;&lt;span class=&quot;text-xl text-white font-bold&quot;&gt;+1점 획득!&lt;/span&gt;</code>;
+feedbackText.className = &quot;text-center text-4xl font-black text-yellow-300 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] transition-all&quot;;
+score++;
+updateScoreUI();
+</p>
+<p>
+confetti({
+particleCount: 40,
+spread: 60,
+origin: { y: 0.4 }
+});
+} else {
+feedbackText.innerHTML = <code>NO GOAL... 😅&lt;br&gt;&lt;span class=&quot;text-sm text-white font-normal&quot;&gt;다시 한번 잘 생각해봐!&lt;/span&gt;</code>;
+feedbackText.className = &quot;text-center text-3xl font-black text-red-400 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] transition-all&quot;;
+}
+}, 800);
+</p>
+<p>
+setTimeout(() =&gt; {
+overlay.classList.add(&#039;opacity-0&#039;);
+feedbackText.classList.remove(&#039;scale-100&#039;);
+feedbackText.classList.add(&#039;scale-50&#039;);
+</p>
+<p>
+if (isGoal) {
+currentQuestionIdx++;
+if (currentQuestionIdx &gt;= quizData.length) {
+showLetterScreen();
+} else {
+loadQuestion();
+}
+} else {
+resetFieldAnimations();
+isAnimating = false;
+}
+}, 2200);
+}
+</p>
+<p>
+// Reset Visual Elements
+function resetFieldAnimations() {
+const player = document.getElementById(&#039;player&#039;);
+const ball = document.getElementById(&#039;soccer-ball&#039;);
+const keeper = document.getElementById(&#039;goalkeeper&#039;);
+</p>
+<p>
+player.className = &quot;absolute bottom-2 left-1/2 -translate-x-1/2 text-4xl z-20 transition-transform&quot;;
+ball.className = &quot;absolute bottom-4 left-1/2 -translate-x-1/2 text-2xl z-20 transition-all&quot;;
+keeper.className = &quot;absolute top-24 left-1/2 -translate-x-1/2 text-4xl animate-keeper z-10 transition-transform duration-300&quot;;
+keeper.style.transform = &#039;&#039;;
+}
+</p>
+<p>
+// Update Score UI
+function updateScoreUI() {
+document.getElementById(&#039;score-text&#039;).textContent = score;
+}
+</p>
+<p>
+// Show Letter Screen
+function showLetterScreen() {
+document.getElementById(&#039;game-screen&#039;).classList.add(&#039;hidden&#039;);
+document.getElementById(&#039;letter-screen&#039;).classList.remove(&#039;hidden&#039;);
+</p>
+<p>
+const duration = 2.5 * 1000;
+const end = Date.now() + duration;
+</p>
+<p>
+(function frame() {
+confetti({
+particleCount: 5,
+angle: 60,
+spread: 55,
+origin: { x: 0 },
+colors: [&#039;#38bdf8&#039;, &#039;#7dd3fc&#039;, &#039;#fde047&#039;, &#039;#f472b6&#039;]
+});
+confetti({
+particleCount: 5,
+angle: 120,
+spread: 55,
+origin: { x: 1 },
+colors: [&#039;#38bdf8&#039;, &#039;#7dd3fc&#039;, &#039;#fde047&#039;, &#039;#f472b6&#039;]
+});
+</p>
+<p>
+if (Date.now() &lt; end) {
+requestAnimationFrame(frame);
+}
+}());
+}
+</p>
+<p>
+// Toast Helper
+function showToast(msg) {
+const toast = document.createElement(&#039;div&#039;);
+toast.className = &#039;fixed top-12 left-1/2 -translate-x-1/2 bg-slate-800/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg z-50 transition-opacity duration-300&#039;;
+toast.textContent = msg;
+document.body.appendChild(toast);
+setTimeout(() =&gt; {
+toast.style.opacity = &#039;0&#039;;
+setTimeout(() =&gt; toast.remove(), 300);
+}, 1500);
+}
+</p>
+<p>
+// Letter Modal Functions
+function openLetterModal() {
+document.getElementById(&#039;letter-input&#039;).value = defaultLetterText;
+document.getElementById(&#039;letter-modal&#039;).classList.remove(&#039;hidden&#039;);
+}
+</p>
+<p>
+function closeLetterModal() {
+document.getElementById(&#039;letter-modal&#039;).classList.add(&#039;hidden&#039;);
+}
+</p>
+<p>
+function saveLetter() {
+const text = document.getElementById(&#039;letter-input&#039;).value.trim();
+if (!text) {
+showToast(&quot;편지 내용을 입력해 주세요!&quot;);
+return;
+}
+defaultLetterText = text;
+document.getElementById(&#039;letter-content-display&#039;).textContent = text;
+closeLetterModal();
+showToast(&quot;편지가 저장되었습니다! 💕&quot;);
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</p>
